@@ -37,17 +37,31 @@ interface Report {
 class SalesReport implements Report {
   // TODO: implementar el método e imprimir en consola:
   // 'Generando reporte de ventas...'
+  generate(): void {
+    console.log('Generando reporte de %cventas...', COLORS.blue);
+  }
 }
 
 class InventoryReport implements Report {
   // TODO: implementar el método e imprimir en consola:
   // 'Generando reporte de inventario...'
+  generate(): void {
+    console.log('Generando reporte de %cinventario...', COLORS.green);
+  }
 }
+
+class ShippingReport implements Report {
+  generate(): void {
+    console.log('Generando reporte de %cenvíos...', COLORS.yellow);
+  }
+}
+
+
 
 // 3. Clase Base ReportFactory con el Método Factory
 
 abstract class ReportFactory {
-  abstract createReport(): Report;
+  protected abstract createReport(): Report; //No puedo ser private porque la clase hija debe sobreescribirlo
 
   generateReport(): void {
     const report = this.createReport();
@@ -58,16 +72,24 @@ abstract class ReportFactory {
 // 4. Clases Concretas de Fábricas de Reportes
 
 class SalesReportFactory extends ReportFactory {
-  createReport(): Report {
-    throw new Error('Method not implemented.');
+  override createReport(): Report {
+    return new SalesReport();
   }
 }
 
 class InventoryReportFactory extends ReportFactory {
-  createReport(): Report {
-    throw new Error('Method not implemented.');
+  override createReport(): Report {
+    return new InventoryReport();
   }
 }
+
+class ShippingReportFactory extends ReportFactory {
+  override createReport(): Report {
+    return new ShippingReport();
+  }
+}
+
+
 
 // 5. Código Cliente para Probar
 
@@ -75,12 +97,13 @@ function main() {
   let reportFactory: ReportFactory;
 
   const reportType = prompt(
-    '¿Qué tipo de reporte deseas? %c(sales/inventory)',
-    COLORS.red
+    '¿Qué tipo de reporte deseas? %c(sales/inventory/shipping)'
   );
 
   if (reportType === 'sales') {
     reportFactory = new SalesReportFactory();
+  } else if (reportType === 'shipping') {
+    reportFactory = new ShippingReportFactory();
   } else {
     reportFactory = new InventoryReportFactory();
   }

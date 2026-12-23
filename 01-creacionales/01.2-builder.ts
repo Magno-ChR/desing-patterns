@@ -40,6 +40,7 @@ import { COLORS } from '../helpers/colors.ts';
 
 class QueryBuilder {
   private table: string;
+  private alias?: string;
   private fields: string[] = [];
   private conditions: string[] = [];
   private orderFields: string[] = [];
@@ -50,24 +51,47 @@ class QueryBuilder {
   }
 
   select(...fields: string[]): QueryBuilder {
-    throw new Error('Method not implemented.');
+    this.fields = fields.length > 0 ? fields : ['*'];
+    return this;
+  }
+
+  setAlias(alias: string): QueryBuilder {
+    this.alias = alias;
+    return this;
   }
 
   where(condition: string): QueryBuilder {
-    throw new Error('Method not implemented.');
+    this.conditions.push(condition);
+    return this;
   }
 
   orderBy(field: string, direction: 'ASC' | 'DESC' = 'ASC'): QueryBuilder {
-    throw new Error('Method not implemented.');
+    this.orderFields.push(`${field} ${direction}`);
+    return this;
   }
 
   limit(count: number): QueryBuilder {
-    throw new Error('Method not implemented.');
+    this.limitCount = count;
+    return this;
   }
 
   execute(): string {
     // Select id, name, email from users where age > 18 and country = 'Cri' order by name ASC limit 10;
-    throw new Error('Method not implemented.');
+    let query = `SELECT ${this.fields.join(', ')} FROM ${this.table}${this.alias ? ` ${this.alias}` : ''}`;
+
+    if (this.conditions.length > 0) {
+      query += ` WHERE ${this.conditions.join(' AND ')}`;
+    }
+
+    if (this.orderFields.length > 0) {
+      query += ` ORDER BY ${this.orderFields.join(', ')}`;
+    }
+
+    if (this.limitCount !== undefined) {
+      query += ` LIMIT ${this.limitCount}`;
+    }
+
+    return query;
   }
 }
 
@@ -82,6 +106,16 @@ function main() {
 
   console.log('%cConsulta:\n', COLORS.red);
   console.log(usersQuery);
+
+  const productsQuery = new QueryBuilder('AUTOSRV.AUT_PERSONA_ROLES')
+    .select('NRO_PERSONA', 'COD_ROL', 'NRO_PERSONA_RELACIONADA')
+    .where('IDENTIDICADOR = 1')
+    .orderBy('1', 'DESC')
+    .setAlias('apr')
+    .execute();
+
+  console.log('%cConsulta:\n', COLORS.red);
+  console.log(productsQuery);
 }
 
 main();
